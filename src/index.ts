@@ -190,18 +190,18 @@ console.log("3. Gold");
 
     let Member: string = await tanya("Pilih member: ");
 
-    let JawabanKarcis: string = await tanya("Karcis hilang? (y/n): ");
+   let JawabanKarcis: string = await tanya("Karcis Hilang?\n1. Ya\n2. Tidak: ");
 
     // Memastikan input karcis hanya y atau n
 while (
-JawabanKarcis.toLowerCase() !== "y" &&
-JawabanKarcis.toLowerCase() !== "n"
+JawabanKarcis !== "1" &&
+JawabanKarcis !== "2"
 ) {
-console.log("Input harus y atau n!");
-JawabanKarcis = await tanya("Karcis hilang? (y/n): ");
+console.log("Input harus 1 atau 2!");
+JawabanKarcis = await tanya("Karcis hilang? (1/2): ");
 }
 
-    let KarcisHilang: boolean = JawabanKarcis.toLowerCase() === "y";
+    let KarcisHilang: boolean = JawabanKarcis === "1";
 
     // Menghitung biaya parkir
 let Hasil = Hitung(Jenis, Jam, Member, KarcisHilang);
