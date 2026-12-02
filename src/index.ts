@@ -226,5 +226,5 @@ function MenuUtama(): void {
     } while (Pilihan !== "2");
 }
 
-// Menjalankan program fitur read
+// Menjalankan program fitur read safira
 MenuUtama();
