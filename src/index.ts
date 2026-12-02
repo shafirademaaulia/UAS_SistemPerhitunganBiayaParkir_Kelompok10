@@ -182,7 +182,7 @@ function Create(): void {
 
     // Memastikan input karcis hanya 1 atau 2
     while (
-        JawabanKarcis !== "1" &&
+        JawabanKarcis !== "1" && 
         JawabanKarcis !== "2"
     ) {
         console.log("Input harus 1 atau 2!");
