@@ -8,8 +8,25 @@ function tanya(Pertanyaan: string): string {
 // Denda karcis hilang, nilainya tetap
 const Denda: number = 25000;
 
+// Menyimpan seluruh data parkir selama program berjalan
+interface DataParkir {
+    id: number;
+    Plat: string;
+    Jenis: string;
+    Jam: number;
+    Member: string;
+    KarcisHilang: boolean;
+    Tarif: number;
+    Diskon: number;
+    Total: number;
+    Kategori: string;
+}
+
+let Data: DataParkir[] = [];
+let IDBerikutnya: number = 1;
+
 // Fungsi untuk menerima angka dan melakukan validasi
-function InputAngka(Pertanyaan: string): number {
+function InputAngka(Pertanyaan: string) {
     let Angka: number;
 
     do {
@@ -30,12 +47,12 @@ function Hitung(
     Jam: number,
     Member: string,
     KarcisHilang: boolean
-): void {
+): DataParkir | null {
 
     // Validasi lama parkir
     if (isNaN(Jam) || Jam < 0 || Jam > 24) {
         console.log("Lama parkir harus angka 0 sampai 24!");
-        return;
+        return null;
     }
 
     let Tarif: number = 0;
@@ -48,6 +65,7 @@ function Hitung(
             NamaKendaraan = "Motor";
             Tarif = 2000;
 
+            // Tarif untuk motor di atas 6 jam
             if (Jam > 6) {
                 Tarif -= 500;
             }
@@ -57,6 +75,7 @@ function Hitung(
             NamaKendaraan = "Mobil";
             Tarif = 4000;
 
+            // Tarif untuk mobil di atas 6 jam
             if (Jam > 6) {
                 Tarif -= 1000;
             }
@@ -66,6 +85,7 @@ function Hitung(
             NamaKendaraan = "Truk";
             Tarif = 8000;
 
+            // Tarif untuk Truk di atas 6 jam
             if (Jam > 6) {
                 Tarif -= 1500;
             }
@@ -79,7 +99,7 @@ function Hitung(
     // Validasi jenis kendaraan
     if (!Benar) {
         console.log("Jenis kendaraan salah!");
-        return;
+        return null;
     }
 
     // Menghitung total biaya sebelum diskon
@@ -133,28 +153,27 @@ function Hitung(
         Kategori = "Besar";
     }
 
-    // Menampilkan hasil perhitungan
-    console.log("\n====== STRUK PARKIR ======");
-    console.log("Nomor Plat     : " + Plat);
-    console.log("Kendaraan      : " + NamaKendaraan);
-    console.log("Lama parkir    : " + Jam + " jam");
-    console.log("Tarif per jam  : Rp " + Tarif);
-    console.log("Member         : " + NamaMember);
-    console.log("Diskon         : " + Diskon + "%");
-    console.log("Karcis hilang  : " + (KarcisHilang ? "Ya" : "Tidak"));
-    console.log("Denda          : Rp " + (KarcisHilang ? Denda : 0));
-    console.log("Total biaya    : Rp " + Total);
-    console.log("Kategori       : " + Kategori);
+    // Mengembalikan hasil perhitungan ke dalam bentuk data
+    return {
+        id: 0,
+        Plat: Plat,
+        Jenis: NamaKendaraan,
+        Jam: Jam,
+        Member: NamaMember,
+        KarcisHilang: KarcisHilang,
+        Tarif: Tarif,
+        Diskon: Diskon,
+        Total: Total,
+        Kategori: Kategori
+    };
 }
 
-// Fungsi untuk menerima data parkir baru (Create)
-function Create(): void {
+// Fungsi untuk menerima data parkir baru
+function Create() {
     console.log("\n====== TAMBAH DATA PARKIR ======");
 
-    // Input nomor plat kendaraan
-    let Plat: string = tanya("\nNomor plat kendaraan: ");
+    let Plat: string = tanya("\nPlat kendaraan: ");
 
-    // Input jenis kendaraan
     console.log("\nJenis kendaraan:");
     console.log("1. Motor");
     console.log("2. Mobil");
@@ -162,10 +181,8 @@ function Create(): void {
 
     let Jenis: string = tanya("\nPilih kendaraan: ");
 
-    // Input lama parkir
     let Jam: number = InputAngka("\nLama parkir (0-24 jam): ");
 
-    // Input jenis member
     console.log("\nJenis member:");
     console.log("1. Reguler");
     console.log("2. Silver");
@@ -173,16 +190,15 @@ function Create(): void {
 
     let Member: string = tanya("\nPilih member: ");
 
-    // Input status karcis
     console.log("\nKarcis hilang?");
     console.log("1. Ya");
     console.log("2. Tidak");
 
     let JawabanKarcis: string = tanya("\nPilih: ");
 
-    // Memastikan input karcis hanya 1 atau 2
+    // Memastikan input karcis hanya Ya atau Tidak
     while (
-        JawabanKarcis !== "1" && 
+        JawabanKarcis !== "1" &&
         JawabanKarcis !== "2"
     ) {
         console.log("Input harus 1 atau 2!");
@@ -192,11 +208,72 @@ function Create(): void {
     let KarcisHilang: boolean = JawabanKarcis === "1";
 
     // Menghitung biaya parkir
-    Hitung(Plat, Jenis, Jam, Member, KarcisHilang);
+    let Hasil = Hitung(Plat, Jenis, Jam, Member, KarcisHilang);
+
+    // Jika data tidak valid, data tidak disimpan
+    if (Hasil === null) {
+        return;
+    }
+
+    // Memberikan ID unik kepada data parkir
+    Hasil.id = IDBerikutnya++;
+
+    // Menambahkan data ke dalam array
+    Data.push(Hasil);
+
+    console.log("\nData parkir berhasil ditambahkan!");
+    TampilkanDetail(Hasil);
+}
+
+// Fungsi untuk menampilkan seluruh data parkir
+function Read(): void {
+    console.log("\n====== SELURUH DATA PARKIR ======");
+
+    // Memeriksa apakah data masih kosong
+    if (Data.length === 0) {
+        console.log("Belum ada data parkir!");
+        return;
+    }
+
+    // Menampilkan seluruh data dalam format tabel sederhana
+    console.log("ID | Plat | Kendaraan | Jam | Member | Total | Kategori");
+    console.log("--------------------------------------------------------");
+
+    for (let Item of Data) {
+        console.log(
+            Item.id + " | " +
+            Item.Plat + " | " +
+            Item.Jenis + " | " +
+            Item.Jam + " | " +
+            Item.Member + " | Rp " +
+            Item.Total + " | " +
+            Item.Kategori
+        );
+    }
+}
+
+// Fungsi untuk menampilkan detail satu data
+function TampilkanStruk(Item: DataParkir): void {
+    console.log("\n====== STRUK PARKIR ======");
+    console.log("ID             : " + Item.id);
+    console.log("Nomor Plat     : " + Item.Plat);
+    console.log("Kendaraan      : " + Item.Jenis);
+    console.log("Lama parkir    : " + Item.Jam + " jam");
+    console.log("Tarif per jam  : Rp " + Item.Tarif);
+    console.log("Member         : " + Item.Member);
+    console.log("Diskon         : " + Item.Diskon + "%");
+    console.log("Karcis hilang  : " + (Item.KarcisHilang ? "Ya" : "Tidak"));
+    console.log("Total biaya    : Rp " + Item.Total);
+    console.log("Kategori       : " + Item.Kategori);
+}
+
+// Fungsi untuk menampilkan detail data
+function TampilkanDetail(Item: DataParkir): void {
+    TampilkanStruk(Item);
 }
 
 // Menu utama
-function MenuUtama(): void {
+function MenuUtama() {
     let Pilihan: string;
 
     do {
@@ -204,27 +281,33 @@ function MenuUtama(): void {
         console.log("   SISTEM DATA PARKIR");
         console.log("================================");
         console.log("1. Tambah data parkir");
-        console.log("2. Keluar dari sistem");
+        console.log("2. Tampilkan seluruh data parkir");
+        console.log("3. Keluar dari sistem");
         console.log("================================");
 
         Pilihan = tanya("Pilih menu: ");
 
+        // SWITCH untuk mengatur menu utama
         switch (Pilihan) {
             case "1":
                 Create();
                 break;
 
             case "2":
-                console.log("Terima kasih telah menggunakan program parkir!");
+                Read();
+                break;
+
+            case "3":
+                console.log("\nTerima kasih telah menggunakan program parkir!");
                 break;
 
             default:
-                console.log("Menu tidak valid! Silakan pilih menu 1-2.");
+                console.log("Menu tidak valid! \nSilakan pilih menu 1-3.");
                 break;
         }
 
-    } while (Pilihan !== "2");
+    } while (Pilihan !== "3");
 }
 
-// Menjalankan program fitur read
+// Menjalankan program
 MenuUtama();
