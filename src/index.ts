@@ -420,6 +420,61 @@ function Delete() {
     }
 }
 
+// Fitur Search berdasarkan ID parkir //
+function Search() {
+    console.log("\n========== CARI DATA PARKIR ==========");
+
+    const keyword: string = tanya(
+        "Masukkan Plat kendaraan atau ID: "
+    ).toLowerCase();
+
+    console.log("\nFilter Jenis Kendaraan:");
+    console.log("1. Motor");
+    console.log("2. Mobil");
+    console.log("3. Truk");
+
+    const pilihanFilter: number =InputAngka("Pilih filter: ");
+
+    let filterJenisKendaraan: string = "";
+
+    if (pilihanFilter === 1) {
+        filterJenisKendaraan = "Motor";
+    } else if (pilihanFilter === 2) {
+        filterJenisKendaraan = "Mobil";
+    } else if (pilihanFilter === 3) {
+        filterJenisKendaraan = "Truk";
+    }
+
+    let ditemukan: boolean = false;
+
+    for (let i = 0; i < Data.length; i++) {
+        const data = Data[i];
+
+        if (data !== undefined) {
+            const jenisKecil: string = data.Jenis.toLowerCase(); 
+            const platKecil: string = data.Plat.toLowerCase();
+            const idTeks: string = String(data.id);
+
+            // Kata kunci cocok jika sesuai jenis kendaraan atau ID.
+            const cocokKata: boolean =
+                platKecil.includes(keyword) ||
+                jenisKecil.includes(keyword) ||
+                idTeks.includes(keyword);
+            const cocokFilter: boolean =
+                filterJenisKendaraan === "" ||
+                data.Jenis === filterJenisKendaraan;
+
+            if (cocokKata && cocokFilter) {
+                TampilkanDetail(data);
+                ditemukan = true;
+            }
+        }
+    }
+
+    if (!ditemukan) {
+        console.log("Transaksi tidak ditemukan.");
+    }
+}
 // Menu utama
 function MenuUtama() {
     let Pilihan: string;
@@ -432,7 +487,8 @@ function MenuUtama() {
         console.log("2. Tampilkan data parkir");
         console.log("3. Ubah data parkir");
         console.log("4. Hapus data parkir");
-        console.log("5. Keluar dari sistem");
+        console.log("5. Cari data parkir");
+        console.log("6. Keluar dari sistem");
         console.log("================================");
 
         Pilihan = tanya("Pilih menu: ");
@@ -456,15 +512,19 @@ function MenuUtama() {
                 break;
 
             case "5":
+                Search();
+                break;
+
+            case "6":
                 console.log("\nTerima kasih telah menggunakan program parkir!");
                 break;
 
             default:
-                console.log("Menu tidak valid! \nSilakan pilih menu 1-5.");
+                console.log("Menu tidak valid! \nSilakan pilih menu 1-6.");
                 break;
         }
 
-    } while (Pilihan !== "5");
+    } while (Pilihan !== "6");
 }
 
 // Menjalankan program
