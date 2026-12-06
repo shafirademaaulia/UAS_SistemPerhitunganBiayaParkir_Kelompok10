@@ -472,7 +472,7 @@ function Search() {
     }
 
     if (!ditemukan) {
-        console.log("Transaksi tidak ditemukan.");
+        console.log("Data tidak ditemukan.");
     }
 }
 // Menu utama
