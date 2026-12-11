@@ -25,7 +25,7 @@ interface DataParkir {
 let Data: DataParkir[] = [];
 let IDBerikutnya: number = 1;
 
-// Fungsi untuk menerima angka dan melakukan validasi
+    // Fungsi untuk menerima angka dan melakukan validasi
 function InputAngka(Pertanyaan: string) {
     let Angka: number;
 
@@ -168,7 +168,7 @@ function Hitung(
     };
 }
 
-// Fungsi untuk menerima data parkir baru
+// Fungsi fitur CREATE untuk menerima data parkir baru //
 function Create() {
     console.log("\n====== TAMBAH DATA PARKIR ======");
 
@@ -225,34 +225,65 @@ function Create() {
     TampilkanDetail(Hasil);
 }
 
-// Fungsi untuk menampilkan seluruh data parkir
+// Fungsi fitur READ untuk menampilkan seluruh data atau mencari berdasarkan ID
 function Read(): void {
-    console.log("\n====== SELURUH DATA PARKIR ======");
+    console.log("\n====== DATA PARKIR ======");
+    console.log("1. Tampilkan seluruh data parkir");
+    console.log("2. Cari berdasarkan ID parkir");
 
-    // Memeriksa apakah data masih kosong
-    if (Data.length === 0) {
-        console.log("Belum ada data parkir!");
-        return;
-    }
+    let PilihanRead: string = tanya("\nPilih menu: ");
 
-    // Menampilkan seluruh data dalam format tabel sederhana
-    console.log("ID | Plat | Kendaraan | Jam | Member | Total | Kategori");
-    console.log("--------------------------------------------------------");
+    // SWITCH untuk memilih tampilan data
+    switch (PilihanRead) {
+        case "1":
+            console.log("\n====== SELURUH DATA PARKIR ======");
 
-    for (let Item of Data) {
-        console.log(
-            Item.id + " | " +
-            Item.Plat + " | " +
-            Item.Jenis + " | " +
-            Item.Jam + " | " +
-            Item.Member + " | Rp " +
-            Item.Total + " | " +
-            Item.Kategori
-        );
+            // Memeriksa apakah data masih kosong
+            if (Data.length === 0) {
+                console.log("Belum ada data parkir!");
+                return;
+            }
+
+            // Menampilkan seluruh data dalam format tabel sederhana
+            console.log("ID | Plat | Kendaraan | Jam | Member | Total | Kategori");
+            console.log("--------------------------------------------------------");
+
+            for (let Item of Data) {
+                console.log(
+                    Item.id + " | " +
+                    Item.Plat + " | " +
+                    Item.Jenis + " | " +
+                    Item.Jam + " | " +
+                    Item.Member + " | Rp " +
+                    Item.Total + " | " +
+                    Item.Kategori
+                );
+            }
+            break;
+
+        case "2":
+            console.log("\n====== CARI DATA PARKIR BERDASARKAN ID ======");
+
+            let ID: number = InputAngka("Masukkan ID parkir: ");
+            let Index: number = CariID(ID);
+
+            // Memeriksa apakah ID ditemukan
+            if (Index === -1) {
+                console.log("Data parkir tidak ditemukan!");
+                return;
+            }
+
+            // Menampilkan detail data berdasarkan ID
+            TampilkanDetail(Data[Index]!);
+            break;
+
+        default:
+            console.log("Pilihan tidak valid! Silakan pilih menu 1-2.");
+            break;
     }
 }
 
-// Fungsi untuk menampilkan detail satu data
+// Fungsi untuk menampilkan struk parkir
 function TampilkanStruk(Item: DataParkir): void {
     console.log("\n====== STRUK PARKIR ======");
     console.log("ID             : " + Item.id);
@@ -272,6 +303,178 @@ function TampilkanDetail(Item: DataParkir): void {
     TampilkanStruk(Item);
 }
 
+// Fungsi untuk mencari data berdasarkan ID
+function CariID(ID: number): number {
+    return Data.findIndex((Item) => Item.id === ID);
+}
+
+// Fitur Update data parkir berdasarkan ID
+function Update() {
+    console.log("\n====== UPDATE DATA PARKIR ======");
+
+    let ID: number = InputAngka("Masukkan ID yang ingin diubah: ");
+    let Index: number = CariID(ID);
+
+    // Memeriksa apakah ID ditemukan
+    if (Index === -1) {
+        console.log("Data parkir tidak ditemukan!");
+        return;
+    }
+
+    console.log("\nData lama:");
+    TampilkanStruk(Data[Index]!);
+
+    console.log("\nMasukkan data baru:");
+
+    let Plat: string = tanya("\nPlat kendaraan: ");
+
+    console.log("\nJenis kendaraan:");
+    console.log("1. Motor");
+    console.log("2. Mobil");
+    console.log("3. Truk");
+
+    let Jenis: string = tanya("\nPilih kendaraan: ");
+
+    let Jam: number = InputAngka("\nLama parkir (0-24 jam): ");
+
+    console.log("\nJenis member:");
+    console.log("1. Reguler");
+    console.log("2. Silver");
+    console.log("3. Gold");
+
+    let Member: string = tanya("\nPilih member: ");
+
+    console.log("\nKarcis hilang?");
+    console.log("1. Ya");
+    console.log("2. Tidak");
+
+    let JawabanKarcis: string = tanya("\nPilih: ");
+
+    // Validasi input karcis
+    while (
+        JawabanKarcis !== "1" &&
+        JawabanKarcis !== "2"
+    ) {
+        console.log("Input harus 1 atau 2!");
+        JawabanKarcis = tanya("Karcis hilang? (1/2): ");
+    }
+
+    let KarcisHilang: boolean = JawabanKarcis === "1";
+
+    // Menghitung ulang data yang telah diperbarui
+    let Hasil = Hitung(Plat, Jenis, Jam, Member, KarcisHilang);
+
+    // Data lama tidak diganti jika data baru tidak valid
+    if (Hasil === null) {
+        console.log("Update dibatalkan karena input tidak valid.");
+        return;
+    }
+
+    // ID tetap menggunakan ID lama
+    Hasil.id = ID;
+
+    // Mengganti data lama dengan data baru
+    Data[Index] = Hasil;
+
+    console.log("\nData berhasil diperbarui!");
+    TampilkanDetail(Data[Index]!);
+}
+
+// Fitur Delete data berdasarkan ID parkir
+function Delete() {
+    console.log("\n====== HAPUS DATA PARKIR ======");
+
+    let ID: number = InputAngka("Masukkan ID yang ingin dihapus: ");
+    let Index: number = CariID(ID);
+
+    // Memeriksa apakah data ditemukan
+    if (Index === -1) {
+        console.log("Data parkir tidak ditemukan!");
+        return;
+    }
+
+    // Menampilkan data yang akan dihapus
+    const DataDihapus = Data[Index];
+
+    if (DataDihapus === undefined) {
+        console.log("Data parkir tidak ditemukan!");
+        return;
+    }
+
+    TampilkanDetail(DataDihapus);
+
+    console.log("\nYakin ingin menghapus data?");
+    console.log("1. Ya");
+    console.log("2. Tidak");
+
+    let Konfirmasi: string = tanya("\nPilih: ");
+
+    // Memeriksa konfirmasi pengguna
+    if (Konfirmasi === "1") {
+        Data.splice(Index, 1);
+        console.log("\nData berhasil dihapus!");
+    } else if (Konfirmasi === "2") {
+        console.log("\nPenghapusan data dibatalkan!");
+    } else {
+        console.log("\nPilihan tidak valid! Data tidak dihapus.");
+    }
+}
+
+// Fitur Search berdasarkan ID parkir //
+function Search() {
+    console.log("\n========== CARI DATA PARKIR ==========");
+
+    const keyword: string = tanya(
+        "Masukkan Plat kendaraan atau ID: "
+    ).toLowerCase();
+
+    console.log("\nFilter Jenis Kendaraan:");
+    console.log("1. Motor");
+    console.log("2. Mobil");
+    console.log("3. Truk");
+
+    const pilihanFilter: number =InputAngka("Pilih filter: ");
+
+    let filterJenisKendaraan: string = "";
+
+    if (pilihanFilter === 1) {
+        filterJenisKendaraan = "Motor";
+    } else if (pilihanFilter === 2) {
+        filterJenisKendaraan = "Mobil";
+    } else if (pilihanFilter === 3) {
+        filterJenisKendaraan = "Truk";
+    }
+
+    let ditemukan: boolean = false;
+
+    for (let i = 0; i < Data.length; i++) {
+        const data = Data[i];
+
+        if (data !== undefined) {
+            const jenisKecil: string = data.Jenis.toLowerCase(); 
+            const platKecil: string = data.Plat.toLowerCase();
+            const idTeks: string = String(data.id);
+
+            // Kata kunci cocok jika sesuai jenis kendaraan atau ID.
+            const cocokKata: boolean =
+                platKecil.includes(keyword) ||
+                jenisKecil.includes(keyword) ||
+                idTeks.includes(keyword);
+            const cocokFilter: boolean =
+                filterJenisKendaraan === "" ||
+                data.Jenis === filterJenisKendaraan;
+
+            if (cocokKata && cocokFilter) {
+                TampilkanDetail(data);
+                ditemukan = true;
+            }
+        }
+    }
+
+    if (!ditemukan) {
+        console.log("Data tidak ditemukan.");
+    }
+}
 // Menu utama
 function MenuUtama() {
     let Pilihan: string;
@@ -281,8 +484,11 @@ function MenuUtama() {
         console.log("   SISTEM DATA PARKIR");
         console.log("================================");
         console.log("1. Tambah data parkir");
-        console.log("2. Tampilkan seluruh data parkir");
-        console.log("3. Keluar dari sistem");
+        console.log("2. Tampilkan data parkir");
+        console.log("3. Ubah data parkir");
+        console.log("4. Hapus data parkir");
+        console.log("5. Cari data parkir");
+        console.log("6. Keluar dari sistem");
         console.log("================================");
 
         Pilihan = tanya("Pilih menu: ");
@@ -298,15 +504,27 @@ function MenuUtama() {
                 break;
 
             case "3":
+                Update();
+                break;
+
+            case "4":
+                Delete();
+                break;
+
+            case "5":
+                Search();
+                break;
+
+            case "6":
                 console.log("\nTerima kasih telah menggunakan program parkir!");
                 break;
 
             default:
-                console.log("Menu tidak valid! \nSilakan pilih menu 1-3.");
+                console.log("Menu tidak valid! \nSilakan pilih menu 1-6.");
                 break;
         }
 
-    } while (Pilihan !== "3");
+    } while (Pilihan !== "6");
 }
 
 // Menjalankan program
