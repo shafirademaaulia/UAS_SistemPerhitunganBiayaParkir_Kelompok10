@@ -26,7 +26,7 @@ let Data: DataParkir[] = [];
 let IDBerikutnya: number = 1;
 
     // Fungsi untuk menerima angka dan melakukan validasi
-function InputAngka(Pertanyaan: string) {
+function InputAngka(Pertanyaan: string): number {
     let Angka: number;
 
     do {
@@ -169,7 +169,7 @@ function Hitung(
 }
 
 // Fungsi fitur CREATE untuk menerima data parkir baru //
-function Create() {
+function Create(): void {
     console.log("\n====== TAMBAH DATA PARKIR ======");
 
     let Plat: string = tanya("\nPlat kendaraan: ");
@@ -309,7 +309,7 @@ function CariID(ID: number): number {
 }
 
 // Fitur Update data parkir berdasarkan ID
-function Update() {
+function Update(): void {
     console.log("\n====== UPDATE DATA PARKIR ======");
 
     let ID: number = InputAngka("Masukkan ID yang ingin diubah: ");
@@ -381,7 +381,7 @@ function Update() {
 }
 
 // Fitur Delete data berdasarkan ID parkir
-function Delete() {
+function Delete(): void {
     console.log("\n====== HAPUS DATA PARKIR ======");
 
     let ID: number = InputAngka("Masukkan ID yang ingin dihapus: ");
@@ -420,8 +420,8 @@ function Delete() {
     }
 }
 
-// Fitur Search berdasarkan ID parkir //
-function Search() {
+// Fitur Search berdasarkan kata kunci dan filter kendaraan
+function Search(): void {
     console.log("\n========== CARI DATA PARKIR ==========");
 
     const keyword: string = tanya(
@@ -433,7 +433,7 @@ function Search() {
     console.log("2. Mobil");
     console.log("3. Truk");
 
-    const pilihanFilter: number =InputAngka("Pilih filter: ");
+    const pilihanFilter: number = InputAngka("Pilih filter: ");
 
     let filterJenisKendaraan: string = "";
 
@@ -443,40 +443,51 @@ function Search() {
         filterJenisKendaraan = "Mobil";
     } else if (pilihanFilter === 3) {
         filterJenisKendaraan = "Truk";
+    } else {
+        console.log("Pilihan filter tidak valid!");
+        return;
     }
 
-    let ditemukan: boolean = false;
+    let jumlahHasil: number = 0;
 
+    // Pengulangan untuk memeriksa seluruh data parkir
     for (let i = 0; i < Data.length; i++) {
         const data = Data[i];
 
+        // IF tingkat 1: memastikan data tersedia
         if (data !== undefined) {
-            const jenisKecil: string = data.Jenis.toLowerCase(); 
+            const jenisKecil: string = data.Jenis.toLowerCase();
             const platKecil: string = data.Plat.toLowerCase();
             const idTeks: string = String(data.id);
 
-            // Kata kunci cocok jika sesuai jenis kendaraan atau ID.
+            // Memeriksa kecocokan kata kunci
             const cocokKata: boolean =
                 platKecil.includes(keyword) ||
                 jenisKecil.includes(keyword) ||
                 idTeks.includes(keyword);
-            const cocokFilter: boolean =
-                filterJenisKendaraan === "" ||
-                data.Jenis === filterJenisKendaraan;
 
-            if (cocokKata && cocokFilter) {
-                TampilkanDetail(data);
-                ditemukan = true;
+            // IF tingkat 2: memeriksa kata kunci
+            if (cocokKata) {
+
+                // IF tingkat 3: memeriksa filter kendaraan
+                if (data.Jenis === filterJenisKendaraan) {
+                    TampilkanDetail(data);
+                    jumlahHasil++;
+                }
             }
         }
     }
 
-    if (!ditemukan) {
-        console.log("Transaksi tidak ditemukan.");
+    // Menampilkan jumlah hasil pencarian
+    console.log("\nJumlah data ditemukan: " + jumlahHasil);
+
+    if (jumlahHasil === 0) {
+        console.log("Data tidak ditemukan.");
     }
 }
+
 // Menu utama
-function MenuUtama() {
+function MenuUtama(): void {
     let Pilihan: string;
 
     do {
