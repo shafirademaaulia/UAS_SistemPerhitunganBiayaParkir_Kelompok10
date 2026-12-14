@@ -478,12 +478,13 @@ function Search(): void {
         }
     }
 
-    // Menampilkan jumlah hasil pencarian
-    console.log("\nJumlah data ditemukan: " + jumlahHasil);
+// Menampilkan jumlah hasil pencarian
+console.log("\nJumlah data ditemukan: " + jumlahHasil);
 
-    if (jumlahHasil === 0) {
-        console.log("Data tidak ditemukan.");
-    }
+// Memeriksa apakah data ditemukan
+if (jumlahHasil === 0) {
+    console.log("Data tidak ditemukan!");
+}
 }
 
 // Menu utama
